@@ -1,21 +1,26 @@
-# Stage 1: run the unit tests. If the tests fail, the build fails.
-FROM node:24 AS test-stage
+# Stage 1: run lint and unit tests.
+FROM node:24-slim AS test-stage
 
 WORKDIR /usr/src/app
+RUN chown node:node /usr/src/app
 
-COPY package*.json ./
+USER node
 
-RUN npm ci
+COPY --chown=node:node package*.json ./
 
-COPY . .
+RUN NODE_OPTIONS=--dns-result-order=ipv4first npm ci --maxsockets=5 --fetch-retries=5 \
+  && npm cache clean --force
 
-RUN npm run test
+COPY --chown=node:node . .
+
+RUN npm run lint && npm run test
 
 # Stage 2: build the static files for production.
 # VITE_BACKEND_URL must be set BEFORE the build, otherwise it is not baked into the bundle.
 FROM test-stage AS build-stage
 
-ENV VITE_BACKEND_URL=http://localhost:8080/api
+ARG VITE_BACKEND_URL=http://localhost:8080/api
+ENV VITE_BACKEND_URL=$VITE_BACKEND_URL
 
 RUN npm run build
 
@@ -23,3 +28,8 @@ RUN npm run build
 FROM nginx:1.29-alpine
 
 COPY --from=build-stage /usr/src/app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD ["wget", "-q", "--spider", "http://127.0.0.1:80/"]

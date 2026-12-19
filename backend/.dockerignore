@@ -1,3 +1,12 @@
 .gitignore
+.env
+.env.*
 node_modules
+npm-debug.log*
+coverage
+redis_data
+tests
 Dockerfile
+dev.Dockerfile
+docker-compose*.yml
+README.md

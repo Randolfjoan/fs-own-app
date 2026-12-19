@@ -1,6 +1,4 @@
-import React from 'react'
-
-const Todo = ({ todo, deleteTodo, completeTodo }) => {
+const Todo = ({ todo, deleteTodo, completeTodo, isBusy = false }) => {
   const onClickDelete = () => {
     deleteTodo(todo)
   }
@@ -9,33 +7,34 @@ const Todo = ({ todo, deleteTodo, completeTodo }) => {
     completeTodo(todo)
   }
 
-  const doneInfo = (
-    <>
-      <span>This todo is done</span>
-      <span>
-        <button onClick={onClickDelete}> Delete </button>
-      </span>
-    </>
-  )
-
-  const notDoneInfo = (
-    <>
-      <span>
-        This todo is not done
-      </span>
-      <span>
-        <button onClick={onClickDelete}> Delete </button>
-        <button onClick={onClickComplete}> Set as done </button>
-      </span>
-    </>
-  )
-
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', maxWidth: '70%', margin: 'auto' }}>
-      <span>
-        {todo.text}
-      </span>
-      {todo.done ? doneInfo : notDoneInfo}
+    <div className={`todo-item ${todo.done ? 'todo-item--done' : ''}`}>
+      <div className="todo-item__content">
+        <span className="todo-item__text">{todo.text}</span>
+        <span className={`todo-item__badge ${todo.done ? 'todo-item__badge--done' : 'todo-item__badge--pending'}`}>
+          {todo.done ? 'This todo is done' : 'This todo is not done'}
+        </span>
+      </div>
+      <div className="todo-item__actions">
+        <button
+          type="button"
+          className="btn btn--danger"
+          onClick={onClickDelete}
+          disabled={isBusy}
+        >
+          Delete
+        </button>
+        {!todo.done && (
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={onClickComplete}
+            disabled={isBusy}
+          >
+            Set as done
+          </button>
+        )}
+      </div>
     </div>
   )
 }

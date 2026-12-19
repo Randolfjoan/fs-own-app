@@ -1,12 +1,12 @@
-import './App.css';
+import './App.css'
 import TodoView from './Todos/TodoView'
 
 function App() {
   return (
-    <div className="App">
+    <main className="app-shell">
       <TodoView />
-    </div>
-  );
+    </main>
+  )
 }
 
-export default App;
+export default App

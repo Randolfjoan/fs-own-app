@@ -1,5 +1,10 @@
 node_modules
 .git
+.gitignore
 dist
 Dockerfile
 dev.Dockerfile
+docker-compose*.yml
+.env*
+coverage
+README.md

@@ -1,16 +1,19 @@
-import React from 'react'
 import Todo from './Todo'
 
-const TodoList = ({ todos, deleteTodo, completeTodo }) => {
+const TodoList = ({ todos, deleteTodo, completeTodo, busyTodoId = null }) => {
   return (
-    <>
-      {todos.map(todo => (
-        <React.Fragment key={todo._id}>
-          <hr />
-          <Todo todo={todo} deleteTodo={deleteTodo} completeTodo={completeTodo} />
-        </React.Fragment>
+    <ul className="todo-list" aria-label="Todos">
+      {todos.map((todo) => (
+        <li key={todo._id} className="todo-list__item">
+          <Todo
+            todo={todo}
+            deleteTodo={deleteTodo}
+            completeTodo={completeTodo}
+            isBusy={busyTodoId === todo._id}
+          />
+        </li>
       ))}
-    </>
+    </ul>
   )
 }
 
